@@ -1,0 +1,19 @@
+jwt:
+  secret: dGVzdC1zZWNyZXQta2V5LWZvci10aHJlYWQtc2VhcmNoLXNlcnZpY2UtMjU2Yml0LXRlc3Rpbmc
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:thread_search_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  kafka:
+    listener:
+      auto-startup: false
+
+eureka:
+  client:
+    enabled: false
