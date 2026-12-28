@@ -1,8 +1,11 @@
 
 package com.thread.api_gateway;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
 
@@ -14,16 +17,33 @@ import static org.springframework.web.servlet.function.RequestPredicates.path;
 @Configuration
 public class GatewayConfig {
 
+    @Value("${cors.allowed-origins:http://localhost:5173,http://localhost:3000,http://localhost}")
+    private String[] allowedOrigins;
+
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/api/**")
+                        .allowedOrigins(allowedOrigins)
+                        .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
+            }
+        };
+    }
+
     @Bean
     public RouterFunction<ServerResponse> gatewayRoutes() {
 
         return route("auth-service")
-                .route(path("/api/auth/**"), http())
+                .route(path("/api/auth/**").or(path("/api/admin/**")), http())
                 .filter(lb("AUTH-SERVICE"))
                 .build()
 
             .and(route("user-service")
-                .route(path("/api/users/**"), http())
+                .route(path("/api/users/**").or(path("/api/user/**")), http())
                 .filter(lb("USER-SERVICE"))
                 .build())
 
@@ -43,7 +63,7 @@ public class GatewayConfig {
                 .build())
 
             .and(route("feed-service")
-                .route(path("/api/feed/**"), http())
+                .route(path("/api/feeds/**").or(path("/api/feed/**")), http())
                 .filter(lb("FEED-SERVICE"))
                 .build())
 
