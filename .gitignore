@@ -6,6 +6,7 @@
 *.jks
 *.pem
 *.key
+*.tar
 
 # Maven / Java
 target/
