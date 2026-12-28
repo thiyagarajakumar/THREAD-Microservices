@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: FOLLOW-SERVICE
+
+  grpc:
+    server:
+      port: 9090
+      ssl:
+        bundle: follow-mtls
+        client-auth: require
+
+  ssl:
+    bundle:
+      jks:
+        follow-mtls:
+          key:
+            alias: follow-server
+            password: ${FOLLOW_KEYSTORE_PASSWORD}
+
+          keystore:
+            location: file:C:/thread-mtls/follow-service/server.p12
+            password: ${FOLLOW_KEYSTORE_PASSWORD}
+            type: PKCS12
+
+          truststore:
+            location: file:C:/thread-mtls/follow-service/follow-truststore.p12
+            password: ${FOLLOW_TRUSTSTORE_PASSWORD}
+            type: PKCS12
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/thread_follow
+    username: root
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  cloud:
+    discovery:
+      enabled: false
+
+server:
+  port: 8084
+
+eureka:
+  client:
+    enabled: false

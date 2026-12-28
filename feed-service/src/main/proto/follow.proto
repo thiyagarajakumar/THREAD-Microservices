@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.thread.follow.grpc";
+option java_outer_classname = "FollowProto";
+
+service FollowGrpcService {
+
+    rpc GetFollowingUsers (FollowingRequest)
+        returns (FollowingResponse);
+        
+     rpc GetFriendsOfFriends (FollowingRequest)
+        returns (FollowingResponse);
+}
+
+message FollowingRequest {
+    int64 userId = 1;
+}
+
+message FollowingResponse {
+    repeated int64 userIds = 1;
+}

@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.thread.postservice.grpc";
+option java_outer_classname = "PostProto";
+
+package post;
+
+service PostServiceGrpc {
+    rpc GetPostById (GetPostRequest) returns (GetPostResponse);
+    rpc CheckPostExists (CheckPostRequest) returns (CheckPostResponse);
+}
+
+message GetPostRequest {
+    int64 post_id = 1;
+}
+
+message GetPostResponse {
+    int64 id = 1;
+    int64 author_id = 2;
+    string content = 3;
+    string image_url = 4;
+    string created_at = 5;
+}
+
+message CheckPostRequest {
+    int64 post_id = 1;
+}
+
+message CheckPostResponse {
+    bool exists = 1;
+}
