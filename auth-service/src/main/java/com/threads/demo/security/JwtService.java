@@ -38,6 +38,18 @@ public class JwtService {
                 .compact();
     }
 
+    // Generate JWT Token with userId claim
+    public String generateToken(String email, Long userId) {
+
+        return Jwts.builder()
+                .subject(email)
+                .claim("userId", userId)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + expiration))
+                .signWith(getSigningKey())
+                .compact();
+    }
+
     // Extract email from JWT
     public String extractEmail(String token) {
         return getClaims(token).getSubject();

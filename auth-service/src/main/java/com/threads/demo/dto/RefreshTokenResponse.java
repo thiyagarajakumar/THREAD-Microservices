@@ -10,4 +10,12 @@ public class RefreshTokenResponse {
 
     private String accessToken;
     private String refreshToken;
+    private Long userId;
+    private String username;
+    private String email;
+
+    public RefreshTokenResponse(String accessToken, String refreshToken) {
+        this.accessToken = accessToken;
+        this.refreshToken = refreshToken;
+    }
 }

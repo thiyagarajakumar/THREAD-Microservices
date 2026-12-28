@@ -7,14 +7,21 @@ import com.threads.demo.dto.LoginRequest;
 import org.springframework.web.bind.annotation.*;
 import com.threads.demo.dto.RefreshTokenResponse;
 import com.threads.demo.dto.RefreshTokenRequest;
+import org.springframework.security.core.Authentication;
+import com.threads.demo.entity.User;
+import com.threads.demo.repository.UserRepository;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
+    private final UserRepository userRepository;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, UserRepository userRepository) {
         this.authService = authService;
+        this.userRepository = userRepository;
     }
 
     // Register API
@@ -31,6 +38,19 @@ public class AuthController {
     @GetMapping("/test")
     public String test() {
         return "JWT Authentication Successful!";
+    }
+
+    @GetMapping("/me")
+    public Map<String, Object> currentUser(Authentication authentication) {
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return Map.of(
+                "id", user.getId(),
+                "username", user.getUsername(),
+                "email", user.getEmail(),
+                "role", user.getRole()
+        );
     }
 
     @PostMapping("/refresh")
