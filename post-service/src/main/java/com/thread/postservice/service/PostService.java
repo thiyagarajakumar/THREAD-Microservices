@@ -10,6 +10,8 @@ import com.thread.postservice.repository.PostRepository;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,14 +26,45 @@ import java.util.Map;
 @Service
 public class PostService {
 
+    private static final String POST_EVENTS_TOPIC = "post-events-clean";
+
     private final PostRepository postRepository;
     private final Cloudinary cloudinary;
+
+    @Autowired(required = false)
+    private KafkaTemplate<String, String> kafkaTemplate;
 
     public PostService(PostRepository postRepository,
                        Cloudinary cloudinary) {
 
         this.postRepository = postRepository;
         this.cloudinary = cloudinary;
+    }
+
+    private void publishPostEvent(String eventType, Post post) {
+        if (kafkaTemplate == null || post == null) {
+            return;
+        }
+        try {
+            String content = post.getContent() == null ? "" : post.getContent();
+            String escapedContent = content
+                    .replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r");
+            String postType = (post.getImageUrl() != null && !post.getImageUrl().isBlank())
+                    ? "IMAGE" : "TEXT";
+            String payload = String.format(
+                    "{\"eventType\":\"%s\",\"postId\":%d,\"title\":\"\",\"content\":\"%s\",\"postType\":\"%s\"}",
+                    eventType,
+                    post.getId() == null ? 0L : post.getId(),
+                    escapedContent,
+                    postType
+            );
+            kafkaTemplate.send(POST_EVENTS_TOPIC, String.valueOf(post.getId()), payload);
+        } catch (Exception ex) {
+            System.err.println("Failed to publish Kafka post event (" + eventType + "): " + ex.getMessage());
+        }
     }
 
     // Convert Entity to Response DTO
@@ -57,7 +90,9 @@ public class PostService {
         post.setContent(postDTO.getContent());
         post.setImageUrl(postDTO.getImageUrl());
 
-        return postRepository.save(post);
+        Post saved = postRepository.save(post);
+        publishPostEvent("POST_CREATED", saved);
+        return saved;
     }
 
     // 2. Get All Posts with Pagination and Sorting
@@ -88,7 +123,9 @@ public class PostService {
 
         existingPost.setContent(updatedDTO.getContent());
 
-        return postRepository.save(existingPost);
+        Post updated = postRepository.save(existingPost);
+        publishPostEvent("POST_UPDATED", updated);
+        return updated;
     }
 
     // 5. Delete Post
@@ -106,6 +143,7 @@ public class PostService {
         }
 
         postRepository.delete(post);
+        publishPostEvent("POST_DELETED", post);
     }
 
     // 6. Get Posts By User with Pagination and Sorting
