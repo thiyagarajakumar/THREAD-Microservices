@@ -6,6 +6,7 @@ import com.thread.follow.service.FollowService;
 import jakarta.validation.constraints.Positive;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,18 +23,25 @@ public class FollowController {
         this.followService = followService;
     }
 
-    // Temporary testing user
-    private Long getCurrentUserId() {
-        return 101L;
+    private Long getCurrentUserId(Authentication authentication) {
+        if (authentication == null || authentication.getPrincipal() == null) {
+            throw new IllegalStateException("User is not authenticated");
+        }
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof Long id) {
+            return id;
+        }
+        return Long.parseLong(principal.toString());
     }
 
     // 1. Follow User
     @PostMapping("/{userId}")
     public ResponseEntity<Follow> followUser(
-            @PathVariable @Positive Long userId) {
+            @PathVariable @Positive Long userId,
+            Authentication authentication) {
 
         Follow follow = followService.followUser(
-                getCurrentUserId(), userId
+                getCurrentUserId(authentication), userId
         );
 
         return ResponseEntity.ok(follow);
@@ -42,10 +50,11 @@ public class FollowController {
     // 2. Unfollow User
     @DeleteMapping("/{userId}")
     public ResponseEntity<String> unfollowUser(
-            @PathVariable @Positive Long userId) {
+            @PathVariable @Positive Long userId,
+            Authentication authentication) {
 
         followService.unfollowUser(
-                getCurrentUserId(), userId
+                getCurrentUserId(authentication), userId
         );
 
         return ResponseEntity.ok("Unfollowed successfully");
@@ -94,11 +103,12 @@ public class FollowController {
     // 7. Get Mutual Connections
     @GetMapping("/{profileUserId}/mutual")
     public ResponseEntity<List<Long>> getMutualConnections(
-            @PathVariable @Positive Long profileUserId) {
+            @PathVariable @Positive Long profileUserId,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
                 followService.getMutualFollowers(
-                        getCurrentUserId(),
+                        getCurrentUserId(authentication),
                         profileUserId
                 )
         );
@@ -106,11 +116,11 @@ public class FollowController {
 
     // 8. Get Follow Suggestions
     @GetMapping("/suggestions")
-    public ResponseEntity<List<Long>> getFollowSuggestions() {
+    public ResponseEntity<List<Long>> getFollowSuggestions(Authentication authentication) {
 
         return ResponseEntity.ok(
                 followService.getFollowSuggestions(
-                        getCurrentUserId()
+                        getCurrentUserId(authentication)
                 )
         );
     }
