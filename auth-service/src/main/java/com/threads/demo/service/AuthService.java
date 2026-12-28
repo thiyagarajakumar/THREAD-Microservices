@@ -68,14 +68,17 @@ public class AuthService {
         }
 
         String accessToken =
-                jwtService.generateToken(user.getEmail());
+                jwtService.generateToken(user.getEmail(), user.getId());
 
         String refreshToken =
                 refreshTokenService.createRefreshToken(user.getId());
 
         return new RefreshTokenResponse(
                 accessToken,
-                refreshToken
+                refreshToken,
+                user.getId(),
+                user.getUsername(),
+                user.getEmail()
         );
     }
 
@@ -94,7 +97,7 @@ public class AuthService {
 
         // Generate new access token
         String newAccessToken =
-                jwtService.generateToken(user.getEmail());
+                jwtService.generateToken(user.getEmail(), user.getId());
 
         // Generate new refresh token
         String newRefreshToken =
@@ -105,7 +108,10 @@ public class AuthService {
 
         return new RefreshTokenResponse(
                 newAccessToken,
-                newRefreshToken
+                newRefreshToken,
+                user.getId(),
+                user.getUsername(),
+                user.getEmail()
         );
     }
 
