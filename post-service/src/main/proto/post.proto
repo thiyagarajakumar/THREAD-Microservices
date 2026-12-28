@@ -17,6 +17,14 @@ service PostServiceGrpc {
     // Get post details using post ID
     rpc GetPostById (GetPostRequest)
         returns (GetPostResponse);
+
+    // Get paginated posts for a list of author IDs (used by Feed Service)
+    rpc GetPostsByAuthorIds (GetPostsByAuthorIdsRequest)
+        returns (GetPostsResponse);
+
+    // Get paginated recent posts (used by Feed Service For-You feed)
+    rpc GetRecentPosts (GetRecentPostsRequest)
+        returns (GetPostsResponse);
 }
 
 // Request to check post
@@ -41,4 +49,21 @@ message GetPostResponse {
     string content = 3;
     string image_url = 4;
     string created_at = 5;
+}
+
+message GetPostsByAuthorIdsRequest {
+    repeated int64 author_ids = 1;
+    int32 page = 2;
+    int32 size = 3;
+}
+
+message GetRecentPostsRequest {
+    int32 page = 1;
+    int32 size = 2;
+}
+
+message GetPostsResponse {
+    repeated GetPostResponse posts = 1;
+    int64 total_elements = 2;
+    int32 total_pages = 3;
 }
