@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.thread.userservice.grpc";
+option java_outer_classname = "UserProto";
+
+package user;
+
+service UserServiceGrpc {
+    rpc GetUserById (GetUserRequest) returns (GetUserResponse);
+    rpc CheckUserExists (CheckUserRequest) returns (CheckUserResponse);
+}
+
+message GetUserRequest {
+    int64 user_id = 1;
+}
+
+message GetUserResponse {
+    int64 user_id = 1;
+    string username = 2;
+    string display_name = 3;
+    string bio = 4;
+    string avatar_url = 5;
+}
+
+message CheckUserRequest {
+    int64 user_id = 1;
+}
+
+message CheckUserResponse {
+    bool exists = 1;
+}
