@@ -1,3 +1,4 @@
+
 syntax = "proto3";
 
 option java_multiple_files = true;
@@ -6,15 +7,42 @@ option java_outer_classname = "PostProto";
 
 package post;
 
+// Post Service gRPC contract
 service PostServiceGrpc {
-    rpc GetPostById (GetPostRequest) returns (GetPostResponse);
-    rpc CheckPostExists (CheckPostRequest) returns (CheckPostResponse);
+
+    // Check whether a post exists
+    rpc CheckPostExists (CheckPostRequest)
+        returns (CheckPostResponse);
+
+    // Get post details using post ID
+    rpc GetPostById (GetPostRequest)
+        returns (GetPostResponse);
+
+    // Get paginated posts for a list of author IDs (used by Feed Service)
+    rpc GetPostsByAuthorIds (GetPostsByAuthorIdsRequest)
+        returns (GetPostsResponse);
+
+    // Get paginated recent posts (used by Feed Service For-You feed)
+    rpc GetRecentPosts (GetRecentPostsRequest)
+        returns (GetPostsResponse);
 }
 
+// Request to check post
+message CheckPostRequest {
+    int64 post_id = 1;
+}
+
+// Response for post existence
+message CheckPostResponse {
+    bool exists = 1;
+}
+
+// Request to get post details
 message GetPostRequest {
     int64 post_id = 1;
 }
 
+// Response containing post details
 message GetPostResponse {
     int64 id = 1;
     int64 author_id = 2;
@@ -23,10 +51,19 @@ message GetPostResponse {
     string created_at = 5;
 }
 
-message CheckPostRequest {
-    int64 post_id = 1;
+message GetPostsByAuthorIdsRequest {
+    repeated int64 author_ids = 1;
+    int32 page = 2;
+    int32 size = 3;
 }
 
-message CheckPostResponse {
-    bool exists = 1;
+message GetRecentPostsRequest {
+    int32 page = 1;
+    int32 size = 2;
+}
+
+message GetPostsResponse {
+    repeated GetPostResponse posts = 1;
+    int64 total_elements = 2;
+    int32 total_pages = 3;
 }
